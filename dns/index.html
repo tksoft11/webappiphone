@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ตรวจ DNS ของโดเมน</title>
+<meta name="description" content="ตรวจสอบระเบียน DNS ของโดเมนผ่าน DNS-over-HTTPS ของ Google Public DNS และ Cloudflare 1.1.1.1">
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --text: #1b2430;
+    --muted: #5b6b7c;
+    --border: #dfe6ee;
+    --accent: #1a73e8;
+    --accent-2: #0b57d0;
+    --chip: #eef3fb;
+    --input-bg: #ffffff;
+    --ok: #0f7b3f;
+    --ok-bg: #e7f4ec;
+    --warn: #a35b00;
+    --warn-bg: #fdf3e2;
+    --err: #b3261e;
+    --err-bg: #fdecea;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", "Sarabun", "Leelawadee UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1419;
+      --card: #161d24;
+      --text: #e6edf3;
+      --muted: #93a3b3;
+      --border: #263340;
+      --accent: #4b9dff;
+      --accent-2: #2d84f0;
+      --chip: #1d2730;
+      --input-bg: #0f161c;
+      --ok: #4ade80;
+      --ok-bg: #11301f;
+      --warn: #fbbf24;
+      --warn-bg: #33270b;
+      --err: #f87171;
+      --err-bg: #3a1512;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 16px;
+  }
+
+  .page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px 16px 56px;
+  }
+
+  .site-header h1 {
+    font-size: clamp(1.45rem, 4.2vw, 2rem);
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .site-header .sub {
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 1.02rem;
+    margin: 0 0 14px;
+  }
+
+  .field { margin-bottom: 14px; }
+
+  .field label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    padding: 11px 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    appearance: none;
+  }
+
+  .field select {
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+                      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 34px;
+  }
+
+  .field input:focus,
+  .field select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .hint {
+    margin: 6px 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .btn {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .btn:hover { background: var(--accent-2); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .notice {
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    background: var(--chip);
+    border-radius: 10px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .status {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+  }
+
+  .status-loading { background: var(--chip); color: var(--muted); }
+  .status-ok { background: var(--ok-bg); color: var(--ok); }
+  .status-warn { background: var(--warn-bg); color: var(--warn); }
+  .status-error { background: var(--err-bg); color: var(--err); }
+
+  .results {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr;
+    margin-bottom: 16px;
+  }
+
+  .results.compare { grid-template-columns: 1fr 1fr; }
+
+  .results .card { margin-bottom: 0; }
+
+  .result-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .result-title {
+    font-size: 1.02rem;
+    margin: 0;
+  }
+
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    font-family: var(--mono);
+    letter-spacing: 0.02em;
+  }
+
+  .badge-loading { background: var(--chip); color: var(--muted); }
+  .badge-ok { background: var(--ok-bg); color: var(--ok); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); }
+  .badge-err { background: var(--err-bg); color: var(--err); }
+
+  .msg {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+  }
+
+  .msg-warn { background: var(--warn-bg); color: var(--warn); }
+  .msg-err { background: var(--err-bg); color: var(--err); }
+  .msg-empty { background: var(--chip); color: var(--muted); }
+
+  .result-body > .msg + .msg { margin-top: 8px; }
+  .result-body > .msg + table { margin-top: 12px; }
+
+  table.records {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  table.records th {
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+  }
+
+  table.records td {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  table.records tbody tr:last-child td { border-bottom: none; }
+
+  .mono { font-family: var(--mono); }
+
+  .val-data {
+    word-break: break-all;
+    overflow-wrap: anywhere;
+  }
+
+  .info-list {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .info-list li { margin-bottom: 8px; }
+  .info-list li:last-child { margin-bottom: 0; }
+  .info-list strong { color: var(--text); }
+
+  .info-list code {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    background: var(--chip);
+    padding: 1px 5px;
+    border-radius: 5px;
+    color: var(--text);
+  }
+
+  .site-footer {
+    margin-top: 8px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 860px) {
+    .results.compare { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 600px) {
+    .field-row { grid-template-columns: 1fr; }
+    .card { padding: 15px; }
+  }
+
+  @media (max-width: 640px) {
+    table.records thead { display: none; }
+    table.records,
+    table.records tbody,
+    table.records tr,
+    table.records td { display: block; width: 100%; }
+
+    table.records tr {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    table.records tbody tr:last-child { margin-bottom: 0; }
+
+    table.records td {
+      border: none;
+      padding: 4px 0;
+    }
+
+    table.records td::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="site-header">
+    <h1>ตรวจ DNS ของโดเมน</h1>
+    <p class="sub">ตรวจสอบระเบียน DNS ผ่าน DNS-over-HTTPS ของ Google Public DNS และ Cloudflare 1.1.1.1</p>
+  </header>
+
+  <main>
+
+    <section class="card" aria-labelledby="form-title">
+      <h2 class="card-title" id="form-title">ระบุโดเมนที่ต้องการตรวจ</h2>
+
+      <form id="lookup-form" novalidate>
+        <div class="field">
+          <label for="domain-input">ชื่อโดเมน</label>
+          <input
+            id="domain-input"
+            name="domain"
+            type="text"
+            inputmode="url"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="example.com"
+            aria-describedby="domain-hint">
+          <p class="hint" id="domain-hint">
+            ใส่ชื่อโดเมน เช่น example.com — สำหรับ PTR ให้ใส่ IP address (IPv4/IPv6) หรือชื่อใน <code>.in-addr.arpa</code> / <code>.ip6.arpa</code>
+          </p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="type-select">ชนิดระเบียน</label>
+            <select id="type-select">
+              <option value="A" selected>A — IPv4 Address</option>
+              <option value="AAAA">AAAA — IPv6 Address</option>
+              <option value="CNAME">CNAME — Canonical Name</option>
+              <option value="MX">MX — Mail Exchange</option>
+              <option value="NS">NS — Name Server</option>
+              <option value="TXT">TXT — Text</option>
+              <option value="SOA">SOA — Start of Authority</option>
+              <option value="CAA">CAA — Certification Authority Authorization</option>
+              <option value="DS">DS — Delegation Signer</option>
+              <option value="SRV">SRV — Service</option>
+              <option value="PTR">PTR — Pointer</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="resolver-select">ผู้ให้บริการที่ใช้ตรวจ</label>
+            <select id="resolver-select">
+              <option value="google" selected>Google Public DNS</option>
+              <option value="cloudflare">Cloudflare 1.1.1.1</option>
+              <option value="both">เปรียบเทียบทั้งคู่</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn" id="submit-btn">ตรวจสอบ DNS</button>
+      </form>
+
+      <p class="notice">
+        <strong>ความเป็นส่วนตัว:</strong> ชื่อโดเมนที่คุณค้นหาจะถูกส่งไปยังผู้ให้บริการ DNS-over-HTTPS ที่คุณเลือก
+        (Google Public DNS หรือ Cloudflare 1.1.1.1) โดยตรงจากเบราว์เซอร์ของคุณ
+        เครื่องมือนี้เป็นเพียงการ<strong>อ่าน</strong>ข้อมูล DNS เท่านั้น ไม่ได้แก้ไข เปลี่ยนแปลง หรือลบระเบียน DNS ใด ๆ
+      </p>
+    </section>
+
+    <section id="status-area" class="status-area" role="status" aria-live="polite"></section>
+
+    <section id="results" class="results" aria-live="polite"></section>
+
+    <section class="card info">
+      <h2 class="card-title">เกี่ยวกับเครื่องมือนี้และข้อจำกัด</h2>
+      <ul class="info-list">
+        <li><strong>การส่งข้อมูล:</strong> คำค้นหาถูกส่งจากเบราว์เซอร์ของคุณไปยัง API ของผู้ให้บริการที่เลือกโดยตรง ไม่ผ่านเซิร์ฟเวอร์ของเว็บไซต์นี้</li>
+        <li><strong>อ่านเท่านั้น:</strong> เครื่องมือนี้สอบถาม (query) ข้อมูล DNS เท่านั้น ไม่สามารถแก้ไข เพิ่ม หรือลบระเบียน DNS ได้</li>
+        <li><strong>ไม่ใช้ backend / ไลบรารีภายนอก:</strong> ทั้งหมดทำงานในเบราว์เซอร์ด้วย <code>fetch()</code> ไปยัง DNS-over-HTTPS JSON API</li>
+        <li><strong>ข้อจำกัดจากการตรวจในเบราว์เซอร์:</strong> ผลลัพธ์ขึ้นอยู่กับแคชและนโยบายของผู้ให้บริการ อาจไม่ตรงกับสิ่งที่เครื่องของคุณเห็น • ไม่สามารถตรวจสอบ DNSSEC validation ได้ครบถ้วน • ต้องมีอินเทอร์เน็ต และผู้ให้บริการต้องอนุญาตการเรียกข้ามโดเมน (CORS) • ไม่สามารถบังคับให้ไปถาม nameserver ปลายทางเฉพาะเจาะจงได้</li>
+        <li><strong>SRV:</strong> ต้องระบุชื่อบริการ เช่น <code>_sip._tcp.example.com</code></li>
+        <li><strong>PTR:</strong> ใส่เป็น IP address แล้วระบบจะแปลงเป็นชื่อใน <code>.in-addr.arpa</code> / <code>.ip6.arpa</code> ให้อัตโนมัติ</li>
+        <li><strong>ความล่าช้า:</strong> หากผู้ให้บริการไม่ตอบภายใน 10 วินาที ระบบจะรายงานว่าหมดเวลา</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    ตรวจ DNS ของโดเมน — ใช้งานบน webappiphone.com
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- ค่าคงที่ ---------- */
+
+  var RESOLVERS = {
+    google: {
+      label: 'Google Public DNS',
+      url: 'https://dns.google/resolve'
+    },
+    cloudflare: {
+      label: 'Cloudflare 1.1.1.1',
+      url: 'https://cloudflare-dns.com/dns-query'
+    }
+  };
+
+  var TYPE_NAMES = {
+    1: 'A',
+    2: 'NS',
+    5: 'CNAME',
+    6: 'SOA',
+    12: 'PTR',
+    15: 'MX',
+    16: 'TXT',
+    28: 'AAAA',
+    33: 'SRV',
+    43: 'DS',
+    257: 'CAA'
+  };
+
+  var RCODE_NAME = {
+    0: 'NOERROR',
+    1: 'FORMERR',
+    2: 'SERVFAIL',
+    3: 'NXDOMAIN',
+    4: 'NOTIMP',
+    5: 'REFUSED'
+  };
+
+  var RCODE_TH = {
+    0: 'สำเร็จ',
+    1: 'รูปแบบคำขอไม่ถูกต้อง (FORMERR)',
+    2: 'เซิร์ฟเวอร์ DNS ทำงานล้มเหลว (SERVFAIL)',
+    3: 'ไม่พบโดเมนนี้ (NXDOMAIN)',
+    4: 'เซิร์ฟเวอร์ไม่รองรับคำขอประเภทนี้ (NOTIMP)',
+    5: 'เซิร์ฟเวอร์ปฏิเสธคำขอ (REFUSED)'
+  };
+
+  var TIMEOUT_MS = 10000;
+
+  /* ---------- อ้างอิง DOM ---------- */
+
+  var form = document.getElementById('lookup-form');
+  var domainInput = document.getElementById('domain-input');
+  var typeSelect = document.getElementById('type-select');
+  var resolverSelect = document.getElementById('resolver-select');
+  var submitBtn = document.getElementById('submit-btn');
+  var statusArea = document.getElementById('status-area');
+  var resultsArea = document.getElementById('results');
+
+  var activeRequestId = 0;
+
+  /* ---------- ตัวช่วยสร้าง DOM (ใช้ textContent ทั้งหมด) ---------- */
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) { node.className = className; }
+    if (text !== undefined && text !== null) { node.textContent = String(text); }
+    return node;
+  }
+
+  function clearNode(node) {
+    while (node.firstChild) { node.removeChild(node.firstChild); }
+  }
+
+  /* ---------- แปลงชื่อ/IP ---------- */
+
+  function expandIPv6(groups) {
+    var hex = groups.join('');
+    var out = [];
+    for (var i = hex.length - 1; i >= 0; i--) {
+      out.push(hex.charAt(i));
+    }
+    return out.join('.') + '.ip6.arpa';
+  }
+
+  function ipv6ToArpa(input) {
+    if (input.indexOf(':') === -1) { return null; }
+    var parts = input.split('::');
+    if (parts.length > 2) { return null; }
+
+    var head = parts[0] ? parts[0].split(':') : [];
+    var tail = (parts.length === 2 && parts[1]) ? parts[1].split(':') : [];
+
+    function validGroup(g) { return /^[0-9a-fA-F]{1,4}$/.test(g); }
+    for (var i = 0; i < head.length; i++) { if (!validGroup(head[i])) { return null; } }
+    for (var j = 0; j < tail.length; j++) { if (!validGroup(tail[j])) { return null; } }
+
+    var groups;
+    if (parts.length === 2) {
+      var missing = 8 - head.length - tail.length;
+      if (missing < 1) { return null; }
+      groups = head.slice();
+      for (var k = 0; k < missing; k++) { groups.push('0'); }
+      groups = groups.concat(tail);
+    } else {
+      if (head.length !== 8) { return null; }
+      groups = head;
+    }
+
+    var padded = [];
+    for (var m = 0; m < groups.length; m++) {
+      padded.push(('0000' + groups[m]).slice(-4));
+    }
+    return expandIPv6(padded);
+  }
+
+  function ipToArpa(input) {
+    var s = input;
+    s = s.replace(/^\[/, '').replace(/\]$/, '');
+    s = s.split('%')[0];
+
+    var v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);
+    if (v4) {
+      var nums = [v4[1], v4[2], v4[3], v4[4]].map(Number);
+      for (var i = 0; i < nums.length; i++) {
+        if (nums[i] > 255) { return null; }
+      }
+      return nums.slice().reverse().join('.') + '.in-addr.arpa';
+    }
+
+    return ipv6ToArpa(s);
+  }
+
+  function normalizeName(raw, type) {
+    var s = String(raw || '').trim();
+    if (!s) { return null; }
+
+    // ตัด scheme และ path ที่อาจติดมา
+    s = s.replace(/^[a-zA-Z][a-zA-Z0-9+.\-]*:\/\//, '');
+    s = s.split('/')[0];
+    s = s.replace(/\s+/g, '');
+    s = s.replace(/\.+$/, '');
+    s = s.toLowerCase();
+
+    if (!s) { return null; }
+
+    // PTR: ถ้าเป็น IP ให้แปลงเป็นชื่อ arpa
+    if (type === 'PTR') {
+      var arpa = ipToArpa(s);
+      if (arpa) { return arpa; }
+    }
+
+    // IDN -> punycode
+    if (/[^\x00-\x7f]/.test(s)) {
+      try {
+        s = new URL('http://' + s).hostname;
+      } catch (e) {
+        return null;
+      }
+      s = s.replace(/\.+$/, '');
+    }
+
+    if (!/^[a-z0-9_\-.:]+$/.test(s)) { return null; }
+    if (s.length > 253) { return null; }
+
+    return s;
+  }
+
+  /* ---------- เรียก DNS-over-HTTPS ---------- */
+
+  function fetchWithTimeout(url, options, timeoutMs) {
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, timeoutMs);
+
+    var opts = Object.assign({}, options, { signal: controller.signal });
+
+    return fetch(url, opts).finally(function () {
+      clearTimeout(timer);
+    });
+  }
+
+  function dohLookup(resolverKey, name, type) {
+    var cfg = RESOLVERS[resolverKey];
+    var url = cfg.url
+      + '?name=' + encodeURIComponent(name)
+      + '&type=' + encodeURIComponent(type);
+
+    return fetchWithTimeout(url, {
+      method: 'GET',
+      headers: { 'Accept': 'application/dns-json' },
+      credentials: 'omit',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer'
+    }, TIMEOUT_MS).then(function (res) {
+      if (!res.ok) {
+        throw new Error('ผู้ให้บริการตอบกลับด้วยรหัส HTTP ' + res.status);
+      }
+      return res.json().catch(function () {
+        throw new Error('อ่านข้อมูล JSON จากผู้ให้บริการไม่ได้');
+      });
+    });
+  }
+
+  /* ---------- สร้างตารางระเบียน ---------- */
+
+  function makeCell(label, value, extraClass) {
+    var td = el('td');
+    td.setAttribute('data-label', label);
+    var span = el('span', 'val ' + (extraClass || ''), value);
+    td.appendChild(span);
+    return td;
+  }
+
+  function buildRecordsTable(records) {
+    var table = el('table', 'records');
+
+    var thead = el('thead');
+    var headRow = el('tr');
+    var headers = ['ชื่อ', 'ชนิด', 'TTL', 'ข้อมูล'];
+    for (var h = 0; h < headers.length; h++) {
+      var th = el('th', null, headers[h]);
+      th.setAttribute('scope', 'col');
+      headRow.appendChild(th);
+    }
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    var tbody = el('tbody');
+    for (var i = 0; i < records.length; i++) {
+      var rec = records[i];
+      var tr = el('tr');
+
+      var nameVal = (rec && rec.name !== undefined && rec.name !== null) ? String(rec.name) : '—';
+      var typeVal = (rec && rec.type !== undefined && rec.type !== null)
+        ? (TYPE_NAMES[rec.type] || String(rec.type))
+        : '—';
+      var ttlVal = (rec && rec.TTL !== undefined && rec.TTL !== null)
+        ? (String(rec.TTL) + ' วินาที')
+        : '—';
+      var dataVal = (rec && rec.data !== undefined && rec.data !== null)
+        ? String(rec.data)
+        : '—';
+
+      tr.appendChild(makeCell('ชื่อ', nameVal, 'mono'));
+      tr.appendChild(makeCell('ชนิด', typeVal, 'mono'));
+      tr.appendChild(makeCell('TTL', ttlVal, 'mono'));
+      tr.appendChild(makeCell('ข้อมูล', dataVal, 'mono val-data'));
+
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+
+    return table;
+  }
+
+  /* ---------- การ์ดผลลัพธ์ ---------- */
+
+  function createResultCard(resolverKey) {
+    var root = el('article', 'card result-card');
+
+    var head = el('div', 'result-head');
+    head.appendChild(el('h2', 'result-title', RESOLVERS[resolverKey].label));
+
+    var badge = el('span', 'badge badge-loading', 'กำลังตรวจ...');
+    head.appendChild(badge);
+
+    var body = el('div', 'result-body');
+
+    root.appendChild(head);
+    root.appendChild(body);
+
+    var card = {
+      root: root,
+      setLoading: function () {
+        badge.textContent = 'กำลังตรวจ...';
+        badge.className = 'badge badge-loading';
+        clearNode(body);
+        body.appendChild(el('p', 'msg msg-empty', 'กำลังส่งคำขอไปยังผู้ให้บริการ...'));
+      },
+      setSuccess: function (data) {
+        clearNode(body);
+
+        var statusCode = (data && typeof data.Status === 'number') ? data.Status : null;
+        var statusName = (statusCode !== null && RCODE_NAME[statusCode])
+          ? RCODE_NAME[statusCode]
+          : (statusCode !== null ? ('STATUS ' + statusCode) : 'UNKNOWN');
+
+        badge.textContent = statusName;
+        badge.className = 'badge ' + (statusCode === 0 ? 'badge-ok' : 'badge-warn');
+
+        var answers = (data && Array.isArray(data.Answer)) ? data.Answer : [];
+
+        if (statusCode !== 0 && statusCode !== null) {
+          var msg = RCODE_TH[statusCode] || ('ผู้ให้บริการตอบกลับด้วยสถานะ ' + statusName);
+          body.appendChild(el('p', 'msg msg-warn', msg));
+        } else if (answers.length === 0) {
+          body.appendChild(el('p', 'msg msg-empty', 'ไม่พบข้อมูลของระเบียนประเภทนี้สำหรับโดเมนนี้ (NOERROR แต่ไม่มีคำตอบ)'));
+        }
+
+        if (answers.length > 0) {
+          body.appendChild(buildRecordsTable(answers));
+        }
+      },
+      setError: function (err) {
+        badge.textContent = 'ผิดพลาด';
+        badge.className = 'badge badge-err';
+        clearNode(body);
+
+        var message = 'เกิดข้อผิดพลาดในการตรวจสอบ';
+        if (err && err.name === 'AbortError') {
+          message = 'หมดเวลารอคำตอบจากผู้ให้บริการ (เกิน ' + (TIMEOUT_MS / 1000) + ' วินาที)';
+        } else if (err instanceof TypeError) {
+          message = 'เชื่อมต่อผู้ให้บริการไม่ได้ (อาจเกิดจากเครือข่าย หรือผู้ให้บริการไม่รองรับการเรียกข้ามโดเมน/CORS)';
+        } else if (err && err.message) {
+          message = err.message;
+        }
+
+        body.appendChild(el('p', 'msg msg-err', message));
+      }
+    };
+
+    return card;
+  }
+
+  /* ---------- สถานะรวม ---------- */
+
+  function setStatus(text, kind) {
+    clearNode(statusArea);
+    if (!text) { return; }
+    statusArea.appendChild(el('p', 'status status-' + (kind || 'loading'), text));
+  }
+
+  /* ---------- เริ่มการตรวจสอบ ---------- */
+
+  function handleSubmit() {
+    var requestId = ++activeRequestId;
+
+    var rawDomain = domainInput.value;
+    var type = typeSelect.value;
+    var resolverChoice = resolverSelect.value;
+
+    clearNode(resultsArea);
+    resultsArea.classList.remove('compare');
+    setStatus('', '');
+
+    if (!rawDomain || !rawDomain.trim()) {
+      setStatus('กรุณากรอกชื่อโดเมนก่อนทำการตรวจสอบ', 'error');
+      domainInput.focus();
+      return;
+    }
+
+    var queryName = normalizeName(rawDomain, type);
+    if (!queryName) {
+      setStatus('ชื่อโดเมนที่กรอกไม่ถูกต้อง หรือมีอักขระที่ไม่รองรับ กรุณาตรวจสอบอีกครั้ง', 'error');
+      domainInput.focus();
+      return;
+    }
+
+    var keys = (resolverChoice === 'both') ? ['google', 'cloudflare'] : [resolverChoice];
+
+    resultsArea.classList.toggle('compare', keys.length > 1);
+
+    var cards = {};
+    for (var i = 0; i < keys.length; i++) {
+      var card = createResultCard(keys[i]);
+      cards[keys[i]] = card;
+      resultsArea.appendChild(card.root);
+      card.setLoading();
+    }
+
+    setStatus('กำลังตรวจระเบียน ' + type + ' ของ ' + queryName + ' ...', 'loading');
+    submitBtn.disabled = true;
+
+    var tasks = keys.map(function (key) {
+      return dohLookup(key, queryName, type).then(function (data) {
+        if (requestId === activeRequestId) {
+          cards[key].setSuccess(data);
+        }
+        return { key: key, ok: true, status: (data && typeof data.Status === 'number') ? data.Status : null };
+      }).catch(function (err) {
+        if (requestId === activeRequestId) {
+          cards[key].setError(err);
+        }
+        return { key: key, ok: false, error: err };
+      });
+    });
+
+    Promise.all(tasks).then(function (outcomes) {
+      if (requestId !== activeRequestId) { return; }
+      submitBtn.disabled = false;
+
+      var anyError = false;
+      var anyNonZero = false;
+      for (var j = 0; j < outcomes.length; j++) {
+        if (!outcomes[j].ok) {
+          anyError = true;
+        } else if (outcomes[j].status !== null && outcomes[j].status !== 0) {
+          anyNonZero = true;
+        }
+      }
+
+      if (anyError) {
+        setStatus('ตรวจสอบเสร็จสิ้น แต่มีบางผู้ให้บริการที่เกิดข้อผิดพลาด', 'warn');
+      } else if (anyNonZero) {
+        setStatus('ตรวจสอบเสร็จสิ้น — ผู้ให้บริการตอบกลับด้วยสถานะที่ไม่ใช่ NOERROR', 'warn');
+      } else {
+        setStatus('ตรวจสอบเสร็จสิ้น', 'ok');
+      }
+    });
+  }
+
+  /* ---------- เหตุการณ์ ---------- */
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    handleSubmit();
+  });
+
+  domainInput.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      handleSubmit();
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
