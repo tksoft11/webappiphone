@@ -859,5 +859,1380 @@
 
 })();
 </script>
+<!-- ===== DNSX add-on: เริ่ม ===== -->
+<style id="dnsx-style">
+  #dnsx-panel {
+    --dnsx-card: var(--card, #ffffff);
+    --dnsx-text: var(--text, #1b2430);
+    --dnsx-muted: var(--muted, #5b6b7c);
+    --dnsx-border: var(--border, #dfe6ee);
+    --dnsx-accent: var(--accent, #1a73e8);
+    --dnsx-accent2: var(--accent-2, #0b57d0);
+    --dnsx-chip: var(--chip, #eef3fb);
+    --dnsx-input: var(--input-bg, #ffffff);
+    --dnsx-ok: var(--ok, #0f7b3f);
+    --dnsx-okbg: var(--ok-bg, #e7f4ec);
+    --dnsx-warn: var(--warn, #a35b00);
+    --dnsx-warnbg: var(--warn-bg, #fdf3e2);
+    --dnsx-err: var(--err, #b3261e);
+    --dnsx-errbg: var(--err-bg, #fdecea);
+    --dnsx-mono: var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 16px 56px;
+    font-family: inherit;
+    color: var(--dnsx-text);
+    line-height: 1.65;
+  }
+
+  #dnsx-panel *,
+  #dnsx-panel *::before,
+  #dnsx-panel *::after {
+    box-sizing: border-box;
+  }
+
+  #dnsx-panel .dnsx-card {
+    background: var(--dnsx-card);
+    border: 1px solid var(--dnsx-border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  }
+
+  #dnsx-panel h2 {
+    font-size: 1.25rem;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+
+  #dnsx-panel h3 {
+    font-size: 1.05rem;
+    margin: 0 0 10px;
+  }
+
+  #dnsx-panel h4 {
+    font-size: 0.95rem;
+    margin: 16px 0 8px;
+  }
+
+  #dnsx-panel p {
+    margin: 0 0 10px;
+  }
+
+  #dnsx-panel .dnsx-desc {
+    color: var(--dnsx-muted);
+    font-size: 0.93rem;
+  }
+
+  #dnsx-panel .dnsx-notice {
+    background: var(--dnsx-chip);
+    color: var(--dnsx-muted);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    margin: 12px 0 16px;
+  }
+
+  #dnsx-panel .dnsx-field {
+    margin-bottom: 12px;
+  }
+
+  #dnsx-panel label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-bottom: 6px;
+  }
+
+  #dnsx-panel .dnsx-input,
+  #dnsx-panel .dnsx-select {
+    width: 100%;
+    padding: 11px 12px;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--dnsx-text);
+    background: var(--dnsx-input);
+    border: 1px solid var(--dnsx-border);
+    border-radius: 10px;
+  }
+
+  #dnsx-panel .dnsx-select {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--dnsx-muted) 50%),
+                      linear-gradient(135deg, var(--dnsx-muted) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 34px;
+  }
+
+  #dnsx-panel .dnsx-input:focus,
+  #dnsx-panel .dnsx-select:focus,
+  #dnsx-panel button:focus-visible,
+  #dnsx-panel a:focus-visible {
+    outline: 2px solid var(--dnsx-accent);
+    outline-offset: 2px;
+  }
+
+  #dnsx-panel .dnsx-hint {
+    font-size: 0.8rem;
+    color: var(--dnsx-muted);
+    margin: 6px 0 0;
+  }
+
+  #dnsx-panel .dnsx-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  #dnsx-panel .dnsx-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  #dnsx-panel .dnsx-btn {
+    flex: 1 1 180px;
+    padding: 12px 16px;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--dnsx-accent);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    min-height: 44px;
+  }
+
+  #dnsx-panel .dnsx-btn:hover {
+    background: var(--dnsx-accent2);
+  }
+
+  #dnsx-panel .dnsx-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  #dnsx-panel .dnsx-btn-secondary {
+    background: transparent;
+    color: var(--dnsx-accent);
+    border: 1px solid var(--dnsx-accent);
+  }
+
+  #dnsx-panel .dnsx-btn-secondary:hover {
+    background: var(--dnsx-chip);
+  }
+
+  #dnsx-panel .dnsx-linkbtn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--dnsx-accent);
+    font: inherit;
+    font-size: 0.84rem;
+    cursor: pointer;
+    text-decoration: underline;
+    min-height: 32px;
+  }
+
+  #dnsx-panel .dnsx-status {
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+  }
+
+  #dnsx-panel .dnsx-status:empty {
+    display: none;
+  }
+
+  #dnsx-panel .dnsx-status-loading {
+    background: var(--dnsx-chip);
+    color: var(--dnsx-muted);
+  }
+
+  #dnsx-panel .dnsx-status-ok {
+    background: var(--dnsx-okbg);
+    color: var(--dnsx-ok);
+  }
+
+  #dnsx-panel .dnsx-status-warn {
+    background: var(--dnsx-warnbg);
+    color: var(--dnsx-warn);
+  }
+
+  #dnsx-panel .dnsx-status-err {
+    background: var(--dnsx-errbg);
+    color: var(--dnsx-err);
+  }
+
+  #dnsx-panel .dnsx-summary {
+    margin-top: 14px;
+    display: grid;
+    gap: 10px;
+  }
+
+  #dnsx-panel .dnsx-check {
+    border: 1px solid var(--dnsx-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: var(--dnsx-card);
+  }
+
+  #dnsx-panel .dnsx-check-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  #dnsx-panel .dnsx-check-name {
+    font-weight: 700;
+    font-size: 0.93rem;
+  }
+
+  #dnsx-panel .dnsx-badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    font-family: var(--dnsx-mono);
+  }
+
+  #dnsx-panel .dnsx-badge-loading {
+    background: var(--dnsx-chip);
+    color: var(--dnsx-muted);
+  }
+
+  #dnsx-panel .dnsx-badge-ok {
+    background: var(--dnsx-okbg);
+    color: var(--dnsx-ok);
+  }
+
+  #dnsx-panel .dnsx-badge-empty {
+    background: var(--dnsx-chip);
+    color: var(--dnsx-muted);
+  }
+
+  #dnsx-panel .dnsx-badge-warn {
+    background: var(--dnsx-warnbg);
+    color: var(--dnsx-warn);
+  }
+
+  #dnsx-panel .dnsx-badge-err {
+    background: var(--dnsx-errbg);
+    color: var(--dnsx-err);
+  }
+
+  #dnsx-panel .dnsx-check-body {
+    margin-top: 8px;
+  }
+
+  #dnsx-panel .dnsx-msg {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+  }
+
+  #dnsx-panel .dnsx-msg-empty {
+    background: var(--dnsx-chip);
+    color: var(--dnsx-muted);
+  }
+
+  #dnsx-panel .dnsx-msg-warn {
+    background: var(--dnsx-warnbg);
+    color: var(--dnsx-warn);
+  }
+
+  #dnsx-panel .dnsx-msg-err {
+    background: var(--dnsx-errbg);
+    color: var(--dnsx-err);
+  }
+
+  #dnsx-panel .dnsx-records {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  #dnsx-panel .dnsx-record {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: baseline;
+    font-size: 0.84rem;
+    padding: 6px 8px;
+    background: var(--dnsx-chip);
+    border-radius: 8px;
+  }
+
+  #dnsx-panel .dnsx-rec-type {
+    font-weight: 700;
+    font-family: var(--dnsx-mono);
+    color: var(--dnsx-accent);
+  }
+
+  #dnsx-panel .dnsx-rec-name {
+    font-family: var(--dnsx-mono);
+    color: var(--dnsx-muted);
+    word-break: break-all;
+  }
+
+  #dnsx-panel .dnsx-rec-ttl {
+    font-family: var(--dnsx-mono);
+    color: var(--dnsx-muted);
+    white-space: nowrap;
+  }
+
+  #dnsx-panel .dnsx-rec-data {
+    font-family: var(--dnsx-mono);
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    flex: 1 1 200px;
+  }
+
+  #dnsx-panel .dnsx-rdap {
+    margin-top: 14px;
+  }
+
+  #dnsx-panel .dnsx-rdap-card {
+    border: 1px solid var(--dnsx-border);
+    border-radius: 12px;
+    padding: 14px;
+    background: var(--dnsx-card);
+  }
+
+  #dnsx-panel .dnsx-dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 12px;
+    margin: 10px 0;
+    font-size: 0.9rem;
+  }
+
+  #dnsx-panel .dnsx-dl dt {
+    color: var(--dnsx-muted);
+    font-weight: 700;
+  }
+
+  #dnsx-panel .dnsx-dl dd {
+    margin: 0;
+    word-break: break-word;
+  }
+
+  #dnsx-panel .dnsx-events {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  #dnsx-panel .dnsx-event {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: 0.86rem;
+    padding: 6px 8px;
+    background: var(--dnsx-chip);
+    border-radius: 8px;
+  }
+
+  #dnsx-panel .dnsx-event-action {
+    font-weight: 700;
+  }
+
+  #dnsx-panel .dnsx-event-date {
+    font-family: var(--dnsx-mono);
+    color: var(--dnsx-muted);
+    word-break: break-all;
+  }
+
+  #dnsx-panel .dnsx-links {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--dnsx-border);
+    font-size: 0.88rem;
+  }
+
+  #dnsx-panel .dnsx-links ul {
+    margin: 6px 0 10px;
+    padding-left: 20px;
+  }
+
+  #dnsx-panel .dnsx-links li {
+    margin-bottom: 6px;
+  }
+
+  #dnsx-panel .dnsx-links a {
+    color: var(--dnsx-accent);
+    font-weight: 600;
+  }
+
+  #dnsx-panel .dnsx-small {
+    font-size: 0.8rem;
+    color: var(--dnsx-muted);
+  }
+
+  #dnsx-panel .dnsx-disclaimer {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--dnsx-chip);
+    color: var(--dnsx-muted);
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: 640px) {
+    #dnsx-panel {
+      padding: 0 12px 40px;
+    }
+
+    #dnsx-panel .dnsx-card {
+      padding: 15px;
+    }
+
+    #dnsx-panel .dnsx-grid {
+      grid-template-columns: 1fr;
+    }
+
+    #dnsx-panel .dnsx-dl {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+
+    #dnsx-panel .dnsx-dl dt {
+      margin-top: 8px;
+    }
+  }
+</style>
+
+<section id="dnsx-panel" aria-labelledby="dnsx-title">
+  <div class="dnsx-card">
+    <h2 id="dnsx-title">ตรวจโดเมนแบบสรุปครั้งเดียว</h2>
+    <p class="dnsx-desc">
+      ตรวจ A, AAAA, MX, NS, CAA, SPF, DMARC และ DKIM (เมื่อระบุ selector)
+      พร้อมตรวจข้อมูลจดทะเบียน RDAP แบบกดเอง
+    </p>
+    <p class="dnsx-notice">
+      <strong>ความเป็นส่วนตัว:</strong> ชื่อโดเมนที่คุณค้นหาจะถูกส่งไปยังผู้ให้บริการ DNS-over-HTTPS
+      (Google Public DNS หรือ Cloudflare 1.1.1.1) และเมื่อคุณกดตรวจ RDAP จะถูกส่งไปยัง rdap.org
+      โดยตรงจากเบราว์เซอร์ของคุณ หน้านี้เป็นเพียงการ<strong>อ่าน</strong>ข้อมูล ไม่ได้แก้ไข DNS
+      และไม่แสดงข้อมูลติดต่อส่วนบุคคลจาก RDAP
+    </p>
+
+    <form id="dnsx-form" novalidate>
+      <div class="dnsx-field">
+        <label for="dnsx-domain">ชื่อโดเมน</label>
+        <input
+          id="dnsx-domain"
+          class="dnsx-input"
+          name="dnsx-domain"
+          type="text"
+          inputmode="url"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="example.com"
+          aria-describedby="dnsx-domain-hint">
+        <p class="dnsx-hint" id="dnsx-domain-hint">
+          ใส่ชื่อโดเมน เช่น example.com — ระบบจะเติมจากช่องด้านบนให้ถ้ามี แต่แก้ไขได้
+        </p>
+        <button type="button" id="dnsx-copy" class="dnsx-linkbtn">ใช้โดเมนจากช่องด้านบน</button>
+      </div>
+
+      <div class="dnsx-grid">
+        <div class="dnsx-field">
+          <label for="dnsx-resolver">ผู้ให้บริการ DoH</label>
+          <select id="dnsx-resolver" class="dnsx-select">
+            <option value="google" selected>Google Public DNS</option>
+            <option value="cloudflare">Cloudflare 1.1.1.1</option>
+          </select>
+        </div>
+
+        <div class="dnsx-field">
+          <label for="dnsx-selector">DKIM selector (ไม่บังคับ)</label>
+          <input
+            id="dnsx-selector"
+            class="dnsx-input"
+            name="dnsx-selector"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="เช่น default, google">
+          <p class="dnsx-hint">ถ้าเว้นว่าง จะข้ามการตรวจ DKIM</p>
+        </div>
+      </div>
+
+      <div class="dnsx-actions">
+        <button type="submit" id="dnsx-run" class="dnsx-btn">ตรวจสรุปทั้งหมด</button>
+        <button type="button" id="dnsx-rdap-btn" class="dnsx-btn dnsx-btn-secondary">ตรวจข้อมูลจดทะเบียน (RDAP)</button>
+      </div>
+    </form>
+
+    <div id="dnsx-status" class="dnsx-status" role="status" aria-live="polite"></div>
+    <div id="dnsx-summary" class="dnsx-summary" aria-live="polite"></div>
+    <div id="dnsx-rdap" class="dnsx-rdap" aria-live="polite"></div>
+
+    <div class="dnsx-links" id="dnsx-links">
+      <p><strong>ตรวจ SSL/TLS ผ่านเว็บภายนอก</strong> (เปิดเว็บอื่น ไม่ใช่การตรวจจากเบราว์เซอร์นี้):</p>
+      <ul>
+        <li>
+          <a id="dnsx-ssl-link" href="https://www.ssllabs.com/ssltest/" target="_blank" rel="noopener noreferrer">
+            SSL Labs — ตรวจใบรับรอง SSL/TLS
+          </a>
+        </li>
+        <li>
+          <a id="dnsx-obs-link" href="https://developer.mozilla.org/en-US/observatory" target="_blank" rel="noopener noreferrer">
+            Mozilla Observatory — ตรวจการตั้งค่าเว็บ
+          </a>
+        </li>
+      </ul>
+      <p class="dnsx-small">
+        หน้านี้ไม่ตรวจใบรับรอง SSL/TLS และไม่ ping เซิร์ฟเวอร์จากเบราว์เซอร์
+        ลิงก์ด้านบนจะพาไปยังเว็บไซต์ภายนอกเมื่อคุณคลิกเท่านั้น
+      </p>
+    </div>
+
+    <p class="dnsx-disclaimer">
+      <strong>ข้อควรทราบ:</strong> การพบระเบียน DNS ไม่ได้หมายความว่าเว็บไซต์ปลอดภัยหรือส่งอีเมลได้
+      ผลลัพธ์เป็นการแสดงข้อมูลระเบียนที่พบเท่านั้น การตรวจในเบราว์เซอร์มีข้อจำกัดด้านแคช นโยบายผู้ให้บริการ
+      CORS และไม่สามารถยืนยัน DNSSEC หรือตรวจใบรับรอง SSL/TLS ได้
+    </p>
+  </div>
+</section>
+
+<script>
+(function () {
+  'use strict';
+
+  var panel = document.getElementById('dnsx-panel');
+  if (!panel) {
+    return;
+  }
+
+  var RESOLVERS = {
+    google: {
+      label: 'Google Public DNS',
+      url: 'https://dns.google/resolve'
+    },
+    cloudflare: {
+      label: 'Cloudflare 1.1.1.1',
+      url: 'https://cloudflare-dns.com/dns-query'
+    }
+  };
+
+  var TYPE_NAMES = {
+    1: 'A',
+    2: 'NS',
+    5: 'CNAME',
+    6: 'SOA',
+    12: 'PTR',
+    15: 'MX',
+    16: 'TXT',
+    28: 'AAAA',
+    33: 'SRV',
+    43: 'DS',
+    257: 'CAA'
+  };
+
+  var RCODE_NAMES = {
+    0: 'NOERROR',
+    1: 'FORMERR',
+    2: 'SERVFAIL',
+    3: 'NXDOMAIN',
+    4: 'NOTIMP',
+    5: 'REFUSED'
+  };
+
+  var EVENT_TH = {
+    'registration': 'ลงทะเบียน',
+    'expiration': 'หมดอายุ',
+    'last changed': 'แก้ไขล่าสุด',
+    'last update of rdap database': 'อัปเดตฐานข้อมูล RDAP ล่าสุด',
+    'transfer': 'โอนย้าย',
+    'locked': 'ล็อก',
+    'unlocked': 'ปลดล็อก'
+  };
+
+  var TIMEOUT_MS = 10000;
+
+  var form = document.getElementById('dnsx-form');
+  var domainInput = document.getElementById('dnsx-domain');
+  var resolverSelect = document.getElementById('dnsx-resolver');
+  var selectorInput = document.getElementById('dnsx-selector');
+  var runBtn = document.getElementById('dnsx-run');
+  var copyBtn = document.getElementById('dnsx-copy');
+  var rdapBtn = document.getElementById('dnsx-rdap-btn');
+  var statusBox = document.getElementById('dnsx-status');
+  var summaryBox = document.getElementById('dnsx-summary');
+  var rdapBox = document.getElementById('dnsx-rdap');
+  var sslLink = document.getElementById('dnsx-ssl-link');
+  var obsLink = document.getElementById('dnsx-obs-link');
+
+  var summaryRunSeq = 0;
+  var summaryRunning = false;
+  var rdapRunSeq = 0;
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) {
+      node.className = className;
+    }
+    if (text !== undefined && text !== null) {
+      node.textContent = String(text);
+    }
+    return node;
+  }
+
+  function clear(node) {
+    while (node && node.firstChild) {
+      node.removeChild(node.firstChild);
+    }
+  }
+
+  function cleanDomain(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) {
+      return null;
+    }
+
+    s = s.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
+    s = s.split('/')[0].split('?')[0].split('#')[0];
+    s = s.replace(/\s+/g, '');
+    s = s.replace(/\.+$/, '').toLowerCase();
+
+    if (!s) {
+      return null;
+    }
+
+    if (/[^\x00-\x7f]/.test(s)) {
+      try {
+        s = new URL('http://' + s).hostname;
+      } catch (e) {
+        return null;
+      }
+      s = s.replace(/\.+$/, '');
+    }
+
+    if (s.length > 253) {
+      return null;
+    }
+
+    var labels = s.split('.');
+    if (labels.length < 2) {
+      return null;
+    }
+
+    for (var i = 0; i < labels.length; i++) {
+      var label = labels[i];
+      if (!label || label.length > 63) {
+        return null;
+      }
+      if (!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) {
+        return null;
+      }
+    }
+
+    if (/^[0-9]+$/.test(labels[labels.length - 1])) {
+      return null;
+    }
+
+    return s;
+  }
+
+  function validSelector(s) {
+    if (!s) {
+      return true;
+    }
+    if (s.length > 253) {
+      return false;
+    }
+    if (!/^[a-z0-9]([a-z0-9._-]*[a-z0-9])?$/.test(s)) {
+      return false;
+    }
+    if (s.indexOf('..') !== -1) {
+      return false;
+    }
+    return true;
+  }
+
+  function normalizeSelector(raw) {
+    var s = String(raw == null ? '' : raw).trim().toLowerCase();
+    if (!s) {
+      return '';
+    }
+    s = s.replace(/\.+$/, '');
+    if (!validSelector(s)) {
+      return null;
+    }
+    return s;
+  }
+
+  function fetchJson(url, accept, timeoutMs) {
+    var controller = new AbortController();
+    var timer = setTimeout(function () {
+      controller.abort();
+    }, timeoutMs);
+
+    return fetch(url, {
+      method: 'GET',
+      headers: {
+        'Accept': accept
+      },
+      credentials: 'omit',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      signal: controller.signal
+    }).then(function (res) {
+      if (!res.ok) {
+        var err = new Error('ผู้ให้บริการตอบกลับ HTTP ' + res.status);
+        err.httpStatus = res.status;
+        throw err;
+      }
+      return res.json().catch(function () {
+        throw new Error('อ่านข้อมูล JSON จากผู้ให้บริการไม่ได้');
+      });
+    }).finally(function () {
+      clearTimeout(timer);
+    });
+  }
+
+  function queryDoh(resolverKey, name, type) {
+    var cfg = RESOLVERS[resolverKey];
+    var url = cfg.url
+      + '?name=' + encodeURIComponent(name)
+      + '&type=' + encodeURIComponent(type);
+    return fetchJson(url, 'application/dns-json', TIMEOUT_MS);
+  }
+
+  function evaluateAnswer(data, item) {
+    if (!data || typeof data !== 'object') {
+      return {
+        state: 'error',
+        message: 'รูปแบบคำตอบจากผู้ให้บริการไม่ถูกต้อง'
+      };
+    }
+
+    var status = (typeof data.Status === 'number') ? data.Status : null;
+    if (status === null) {
+      return {
+        state: 'error',
+        message: 'ไม่พบสถานะในคำตอบจากผู้ให้บริการ'
+      };
+    }
+
+    if (status === 3) {
+      return {
+        state: 'nxdomain',
+        message: 'ไม่พบโดเมนนี้ (NXDOMAIN) — ตรวจสอบชื่อโดเมนอีกครั้ง'
+      };
+    }
+
+    if (status !== 0) {
+      var rc = RCODE_NAMES[status] || ('STATUS ' + status);
+      return {
+        state: 'error',
+        message: 'ผู้ให้บริการตอบกลับ ' + rc
+      };
+    }
+
+    var answers = Array.isArray(data.Answer) ? data.Answer : [];
+
+    if (answers.length === 0) {
+      return {
+        state: 'empty',
+        message: 'ไม่พบระเบียนประเภทนี้ (NOERROR แต่ไม่มีคำตอบ)'
+      };
+    }
+
+    if (typeof item.filter === 'function') {
+      var matches = answers.filter(function (rec) {
+        if (!rec) {
+          return false;
+        }
+        var raw = (rec.data == null) ? '' : String(rec.data);
+        var unquoted = raw.replace(/^"+|"+$/g, '');
+        return item.filter(unquoted, raw);
+      });
+
+      if (matches.length === 0) {
+        var label = item.filterLabel || 'ระเบียนที่ตรงเงื่อนไข';
+        return {
+          state: 'empty',
+          message: 'ไม่พบ' + label + ' (มี TXT อื่น ' + answers.length + ' รายการ)'
+        };
+      }
+
+      return {
+        state: 'ok',
+        records: matches
+      };
+    }
+
+    return {
+      state: 'ok',
+      records: answers
+    };
+  }
+
+  function runSingleCheck(item, resolverKey) {
+    return queryDoh(resolverKey, item.name, item.type).then(function (data) {
+      return evaluateAnswer(data, item);
+    }).catch(function (err) {
+      if (err && err.name === 'AbortError') {
+        return {
+          state: 'timeout',
+          message: 'หมดเวลารอคำตอบจากผู้ให้บริการ (เกิน ' + (TIMEOUT_MS / 1000) + ' วินาที)'
+        };
+      }
+
+      if (err && err.name === 'TypeError') {
+        return {
+          state: 'error',
+          message: 'เชื่อมต่อผู้ให้บริการไม่ได้ (อาจเป็นเครือข่าย หรือผู้ให้บริการไม่รองรับ CORS)'
+        };
+      }
+
+      return {
+        state: 'error',
+        message: (err && err.message) ? err.message : 'เกิดข้อผิดพลาด'
+      };
+    });
+  }
+
+  function buildChecks(domain, selector) {
+    var items = [
+      {
+        key: 'A',
+        label: 'A — IPv4',
+        name: domain,
+        type: 'A'
+      },
+      {
+        key: 'AAAA',
+        label: 'AAAA — IPv6',
+        name: domain,
+        type: 'AAAA'
+      },
+      {
+        key: 'MX',
+        label: 'MX — อีเมล',
+        name: domain,
+        type: 'MX'
+      },
+      {
+        key: 'NS',
+        label: 'NS — เนมเซิร์ฟเวอร์',
+        name: domain,
+        type: 'NS'
+      },
+      {
+        key: 'CAA',
+        label: 'CAA — การอนุญาต CA',
+        name: domain,
+        type: 'CAA'
+      },
+      {
+        key: 'SPF',
+        label: 'SPF (TXT ที่ขึ้นต้น v=spf1)',
+        name: domain,
+        type: 'TXT',
+        filter: function (v) {
+          return /^v=spf1(?:\s|$)/i.test(v);
+        },
+        filterLabel: ' SPF (v=spf1)'
+      },
+      {
+        key: 'DMARC',
+        label: 'DMARC (_dmarc TXT)',
+        name: '_dmarc.' + domain,
+        type: 'TXT',
+        filter: function (v) {
+          return /^v=DMARC1(?:\s|;|$)/i.test(v);
+        },
+        filterLabel: ' DMARC (v=DMARC1)'
+      }
+    ];
+
+    if (selector) {
+      items.push({
+        key: 'DKIM',
+        label: 'DKIM (' + selector + '._domainkey)',
+        name: selector + '._domainkey.' + domain,
+        type: 'TXT'
+      });
+    } else {
+      items.push({
+        key: 'DKIM',
+        label: 'DKIM',
+        skip: true,
+        message: 'ไม่ได้ระบุ selector — ข้ามการตรวจ DKIM (ระบุ selector หากต้องการตรวจ)'
+      });
+    }
+
+    return items;
+  }
+
+  function setBadge(badge, text, kind) {
+    badge.textContent = text;
+    badge.className = 'dnsx-badge dnsx-badge-' + kind;
+  }
+
+  function renderRecords(records) {
+    var ul = el('ul', 'dnsx-records');
+    for (var i = 0; i < records.length; i++) {
+      var rec = records[i] || {};
+      var li = el('li', 'dnsx-record');
+
+      var type = (rec.type != null && TYPE_NAMES[rec.type])
+        ? TYPE_NAMES[rec.type]
+        : (rec.type != null ? String(rec.type) : '?');
+
+      var name = rec.name != null ? String(rec.name) : '';
+      var ttl = rec.TTL != null ? String(rec.TTL) : '—';
+      var data = rec.data != null ? String(rec.data) : '—';
+
+      li.appendChild(el('span', 'dnsx-rec-type', type));
+      li.appendChild(el('span', 'dnsx-rec-name', name));
+      li.appendChild(el('span', 'dnsx-rec-ttl', 'TTL ' + ttl));
+      li.appendChild(el('span', 'dnsx-rec-data', data));
+
+      ul.appendChild(li);
+    }
+    return ul;
+  }
+
+  function createCheckRow(item) {
+    var root = el('div', 'dnsx-check');
+
+    var head = el('div', 'dnsx-check-head');
+    head.appendChild(el('span', 'dnsx-check-name', item.label));
+
+    var badge = el('span', 'dnsx-badge dnsx-badge-loading', 'กำลังตรวจ...');
+    head.appendChild(badge);
+
+    var body = el('div', 'dnsx-check-body');
+    body.appendChild(el('p', 'dnsx-msg dnsx-msg-empty', 'กำลังตรวจ...'));
+
+    root.appendChild(head);
+    root.appendChild(body);
+    summaryBox.appendChild(root);
+
+    function update(result) {
+      clear(body);
+
+      if (result.state === 'ok') {
+        var recs = result.records || [];
+        setBadge(badge, 'พบ ' + recs.length + ' รายการ', 'ok');
+        if (recs.length > 0) {
+          body.appendChild(renderRecords(recs));
+        } else {
+          body.appendChild(el('p', 'dnsx-msg dnsx-msg-empty', 'ไม่พบระเบียน'));
+        }
+        return;
+      }
+
+      if (result.state === 'empty') {
+        setBadge(badge, 'ไม่พบระเบียน', 'empty');
+        body.appendChild(el('p', 'dnsx-msg dnsx-msg-empty', result.message || 'ไม่พบระเบียน'));
+        return;
+      }
+
+      if (result.state === 'nxdomain') {
+        setBadge(badge, 'NXDOMAIN', 'warn');
+        body.appendChild(el('p', 'dnsx-msg dnsx-msg-warn', result.message || 'ไม่พบโดเมนนี้ (NXDOMAIN)'));
+        return;
+      }
+
+      if (result.state === 'timeout') {
+        setBadge(badge, 'หมดเวลา', 'err');
+        body.appendChild(el('p', 'dnsx-msg dnsx-msg-err', result.message || 'หมดเวลารอคำตอบ'));
+        return;
+      }
+
+      if (result.state === 'skip') {
+        setBadge(badge, 'ข้าม', 'empty');
+        body.appendChild(el('p', 'dnsx-msg dnsx-msg-empty', result.message || 'ข้ามการตรวจ'));
+        return;
+      }
+
+      setBadge(badge, 'ผิดพลาด', 'err');
+      body.appendChild(el('p', 'dnsx-msg dnsx-msg-err', result.message || 'เกิดข้อผิดพลาด'));
+    }
+
+    return {
+      root: root,
+      update: update
+    };
+  }
+
+  function setSummaryStatus(text, kind) {
+    statusBox.textContent = text || '';
+    statusBox.className = 'dnsx-status' + (kind ? ' dnsx-status-' + kind : '');
+  }
+
+  function runSummary() {
+    if (summaryRunning) {
+      return;
+    }
+
+    var domain = cleanDomain(domainInput.value);
+    if (!domain) {
+      setSummaryStatus('กรุณากรอกชื่อโดเมนที่ถูกต้อง เช่น example.com', 'err');
+      domainInput.focus();
+      return;
+    }
+
+    var selector = normalizeSelector(selectorInput.value);
+    if (selector === null) {
+      setSummaryStatus('DKIM selector ไม่ถูกต้อง — ใช้ได้เฉพาะ a-z 0-9 . _ - และต้องไม่ขึ้นต้น/ลงท้ายด้วยจุด', 'err');
+      selectorInput.focus();
+      return;
+    }
+
+    var resolverKey = resolverSelect.value;
+    if (!RESOLVERS[resolverKey]) {
+      setSummaryStatus('ผู้ให้บริการ DoH ที่เลือกไม่รองรับ', 'err');
+      return;
+    }
+
+    summaryRunning = true;
+    runBtn.disabled = true;
+    var runId = ++summaryRunSeq;
+
+    clear(summaryBox);
+    summaryBox.setAttribute('aria-busy', 'true');
+    setSummaryStatus('กำลังตรวจระเบียนสำหรับ ' + domain + ' ...', 'loading');
+
+    var items = buildChecks(domain, selector);
+    var rowMap = {};
+    var pending = [];
+
+    items.forEach(function (item) {
+      var row = createCheckRow(item);
+      rowMap[item.key] = row;
+
+      if (item.skip) {
+        row.update({
+          state: 'skip',
+          message: item.message
+        });
+      } else {
+        pending.push(
+          runSingleCheck(item, resolverKey).then(function (result) {
+            if (runId === summaryRunSeq) {
+              rowMap[item.key].update(result);
+            }
+            return {
+              item: item,
+              result: result
+            };
+          })
+        );
+      }
+    });
+
+    Promise.all(pending).then(function (results) {
+      if (runId !== summaryRunSeq) {
+        return;
+      }
+
+      summaryRunning = false;
+      runBtn.disabled = false;
+      summaryBox.removeAttribute('aria-busy');
+
+      var hasErr = false;
+      var hasNx = false;
+
+      for (var i = 0; i < results.length; i++) {
+        var st = results[i].result.state;
+        if (st === 'error' || st === 'timeout') {
+          hasErr = true;
+        }
+        if (st === 'nxdomain') {
+          hasNx = true;
+        }
+      }
+
+      if (hasErr) {
+        setSummaryStatus('ตรวจสรุปเสร็จสิ้น แต่มีบางรายการผิดพลาดหรือหมดเวลา — ดูรายละเอียดในแต่ละรายการ', 'warn');
+      } else if (hasNx) {
+        setSummaryStatus('ตรวจสรุปเสร็จสิ้น — พบ NXDOMAIN ในบางรายการ', 'warn');
+      } else {
+        setSummaryStatus('ตรวจสรุปเสร็จสิ้น — ผลลัพธ์คือข้อมูลระเบียนที่พบ ไม่ใช่การรับรองความปลอดภัยหรือความสามารถในการส่งอีเมล', 'ok');
+      }
+    }).catch(function (err) {
+      if (runId !== summaryRunSeq) {
+        return;
+      }
+
+      summaryRunning = false;
+      runBtn.disabled = false;
+      summaryBox.removeAttribute('aria-busy');
+
+      setSummaryStatus(
+        'เกิดข้อผิดพลาดระหว่างตรวจสรุป: ' + ((err && err.message) ? err.message : 'ไม่ทราบสาเหตุ'),
+        'err'
+      );
+    });
+  }
+
+  function showRdapMessage(text, kind) {
+    clear(rdapBox);
+    rdapBox.appendChild(el('p', 'dnsx-msg dnsx-msg-' + kind, text));
+  }
+
+  function extractFn(entity) {
+    if (!entity) {
+      return null;
+    }
+
+    if (entity.vcardArray && Array.isArray(entity.vcardArray[1])) {
+      var props = entity.vcardArray[1];
+      for (var i = 0; i < props.length; i++) {
+        var p = props[i];
+        if (Array.isArray(p) && p[0] === 'fn' && p[3] != null) {
+          return String(p[3]);
+        }
+      }
+    }
+
+    if (entity.fn != null) {
+      return String(entity.fn);
+    }
+
+    return null;
+  }
+
+  function extractIanaId(entity) {
+    if (!entity || !Array.isArray(entity.publicIds)) {
+      return null;
+    }
+
+    for (var i = 0; i < entity.publicIds.length; i++) {
+      var id = entity.publicIds[i];
+      if (id && id.identifier != null && id.type && /IANA/i.test(String(id.type))) {
+        return String(id.identifier);
+      }
+    }
+
+    return null;
+  }
+
+  function findRegistrar(entities) {
+    if (!Array.isArray(entities)) {
+      return null;
+    }
+
+    for (var i = 0; i < entities.length; i++) {
+      var ent = entities[i];
+      if (!ent || typeof ent !== 'object') {
+        continue;
+      }
+
+      var roles = Array.isArray(ent.roles) ? ent.roles : [];
+      var isRegistrar = false;
+
+      for (var r = 0; r < roles.length; r++) {
+        if (String(roles[r]).toLowerCase() === 'registrar') {
+          isRegistrar = true;
+          break;
+        }
+      }
+
+      if (isRegistrar) {
+        return {
+          name: extractFn(ent),
+          ianaId: extractIanaId(ent)
+        };
+      }
+
+      if (ent.entities) {
+        var nested = findRegistrar(ent.entities);
+        if (nested) {
+          return nested;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  function addDl(dl, label, value) {
+    dl.appendChild(el('dt', null, label));
+    dl.appendChild(el('dd', null, value));
+  }
+
+  function renderRdap(data, domain) {
+    clear(rdapBox);
+
+    var card = el('div', 'dnsx-rdap-card');
+    card.appendChild(el('h3', null, 'ข้อมูลจดทะเบียน (RDAP): ' + domain));
+    card.appendChild(el(
+      'p',
+      'dnsx-small',
+      'แหล่งข้อมูล: rdap.org (ส่งต่อไปยัง RDAP ของ registry) — แสดงเฉพาะ registrar สถานะ และวันที่ที่ API ส่งมา ไม่แสดงข้อมูลติดต่อส่วนบุคคล'
+    ));
+
+    if (!data || typeof data !== 'object') {
+      card.appendChild(el('p', 'dnsx-msg dnsx-msg-err', 'รูปแบบข้อมูล RDAP ไม่ถูกต้อง'));
+      rdapBox.appendChild(card);
+      return;
+    }
+
+    var registrar = findRegistrar(data.entities);
+    var dl = el('dl', 'dnsx-dl');
+
+    addDl(
+      dl,
+      'Registrar',
+      (registrar && registrar.name) ? registrar.name : 'ไม่พบข้อมูล registrar ในคำตอบ'
+    );
+
+    if (registrar && registrar.ianaId) {
+      addDl(dl, 'IANA Registrar ID', registrar.ianaId);
+    }
+
+    var statuses = Array.isArray(data.status) ? data.status : [];
+    var statusText = statuses.length
+      ? statuses.map(function (s) { return String(s); }).join(', ')
+      : 'ไม่พบสถานะในคำตอบ';
+
+    addDl(dl, 'สถานะ', statusText);
+    card.appendChild(dl);
+
+    var events = Array.isArray(data.events) ? data.events : [];
+
+    if (events.length > 0) {
+      card.appendChild(el('h4', null, 'วันที่สำคัญ'));
+      var ul = el('ul', 'dnsx-events');
+
+      for (var i = 0; i < events.length; i++) {
+        var ev = events[i];
+        if (!ev || typeof ev !== 'object') {
+          continue;
+        }
+
+        var action = (ev.eventAction != null) ? String(ev.eventAction) : 'ไม่ระบุ';
+        var actionTh = EVENT_TH[action.toLowerCase()] || action;
+        var date = (ev.eventDate != null) ? String(ev.eventDate) : 'ไม่ระบุ';
+
+        var li = el('li', 'dnsx-event');
+        li.appendChild(el('span', 'dnsx-event-action', actionTh));
+        li.appendChild(el('span', 'dnsx-event-date', date));
+        ul.appendChild(li);
+      }
+
+      if (ul.childNodes.length > 0) {
+        card.appendChild(ul);
+      } else {
+        card.appendChild(el('p', 'dnsx-msg dnsx-msg-empty', 'ไม่พบข้อมูลวันที่ในคำตอบ'));
+      }
+    } else {
+      card.appendChild(el('p', 'dnsx-msg dnsx-msg-empty', 'ไม่พบข้อมูลวันที่ในคำตอบ'));
+    }
+
+    rdapBox.appendChild(card);
+  }
+
+  function requestRdap(domain) {
+    var url = 'https://rdap.org/domain/' + encodeURIComponent(domain);
+    return fetchJson(url, 'application/rdap+json, application/json', TIMEOUT_MS);
+  }
+
+  function runRdap() {
+    var domain = cleanDomain(domainInput.value);
+    if (!domain) {
+      showRdapMessage('กรุณากรอกชื่อโดเมนที่ถูกต้องก่อนตรวจ RDAP', 'err');
+      domainInput.focus();
+      return;
+    }
+
+    var runId = ++rdapRunSeq;
+    rdapBtn.disabled = true;
+    showRdapMessage('กำลังเรียกบริการ RDAP สาธารณะ (rdap.org) ...', 'empty');
+
+    requestRdap(domain).then(function (data) {
+      if (runId !== rdapRunSeq) {
+        return;
+      }
+      renderRdap(data, domain);
+    }).catch(function (err) {
+      if (runId !== rdapRunSeq) {
+        return;
+      }
+
+      if (err && err.name === 'AbortError') {
+        showRdapMessage('หมดเวลารอคำตอบจากบริการ RDAP (เกิน ' + (TIMEOUT_MS / 1000) + ' วินาที)', 'err');
+      } else if (err && err.httpStatus === 404) {
+        showRdapMessage('ไม่พบข้อมูล RDAP สำหรับโดเมนนี้ หรือ TLD นี้ไม่รองรับ RDAP', 'warn');
+      } else if (err && err.httpStatus === 429) {
+        showRdapMessage('บริการ RDAP จำกัดอัตราการเรียก (HTTP 429) กรุณาลองใหม่ภายหลัง', 'warn');
+      } else if (err && err.name === 'TypeError') {
+        showRdapMessage('เรียกบริการ RDAP ไม่ได้ (อาจไม่รองรับ CORS หรือเครือข่ายขัดข้อง) — ไม่ได้แปลว่าโดเมนไม่มีข้อมูล', 'err');
+      } else {
+        showRdapMessage((err && err.message) ? err.message : 'เกิดข้อผิดพลาดในการเรียก RDAP', 'err');
+      }
+    }).finally(function () {
+      if (runId === rdapRunSeq) {
+        rdapBtn.disabled = false;
+      }
+    });
+  }
+
+  function updateLinks() {
+    var domain = cleanDomain(domainInput.value);
+
+    if (domain) {
+      sslLink.href = 'https://www.ssllabs.com/ssltest/analyze.html?d='
+        + encodeURIComponent(domain)
+        + '&hideResults=on';
+      obsLink.href = 'https://developer.mozilla.org/en-US/observatory/analyze?host='
+        + encodeURIComponent(domain);
+    } else {
+      sslLink.href = 'https://www.ssllabs.com/ssltest/';
+      obsLink.href = 'https://developer.mozilla.org/en-US/observatory';
+    }
+  }
+
+  var originalInput = document.getElementById('domain-input');
+  if (originalInput && originalInput.value && originalInput.value.trim()) {
+    domainInput.value = originalInput.value.trim();
+  }
+
+  updateLinks();
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      if (originalInput) {
+        domainInput.value = originalInput.value;
+        updateLinks();
+        domainInput.focus();
+      }
+    });
+  }
+
+  domainInput.addEventListener('input', updateLinks);
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    runSummary();
+  });
+
+  rdapBtn.addEventListener('click', runRdap);
+  document.querySelector('section.card.info').before(document.getElementById('dnsx-panel'));
+})();
+</script>
+<!-- ===== DNSX add-on: จบ ===== -->
 </body>
 </html>
